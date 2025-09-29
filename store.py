@@ -7,10 +7,7 @@ def validate_inventory(product, inventory):
         if product in inventory:
             return product
         else:
-            print("No product in inventory found. Products in inventory: ")
-            for item in inventory:
-                print(f"Type '{item}' for '{item.name}'")
-            product = input("Enter desired product: ")
+            raise ValueError
 
 
 class Store:
@@ -22,10 +19,10 @@ class Store:
         Adds new product to the store inventory."""
         self.inventory.append(new_product)
 
-    def remove_product(self, product_to_remove: products.Product) -> None:
+    def remove_product(self, product_to_remove: products.Product, inventory: list[products.Product]) -> None:
         """RECEIVES: product to remove
         Removes said product from inventory."""
-        product_to_remove = validate_inventory(product_to_remove)
+        product_to_remove = validate_inventory(product_to_remove, inventory)
         self.inventory.remove(product_to_remove)
 
     def get_total_quantity(self) -> int:
@@ -36,7 +33,7 @@ class Store:
         """Gets all products in inventory."""
         return [product for product in self.inventory if product.is_active()]
 
-    def order(self, shopping_list: list[tuple[products.Product, int]]) -> float:
+    def order(self, shopping_list: list[tuple[products.Product, int]]) -> float or None:
         """RECEIVES: shopping list
         Returns total expense of all combined items in shopping list."""
         total = 0
@@ -46,6 +43,5 @@ class Store:
             if to_buy is not None:
                 total += to_buy
             else:
-                print(f"{product.name} is out of stock! Skipping. Please contact staff "
-                      f"for more information. We apologise for the inconvenience.")
+                return None
         return total

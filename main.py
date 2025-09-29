@@ -22,8 +22,10 @@ def print_item_list(store_object: store.Store):
     """RECEIVES: Store object
     Prints a formatted list of items."""
     product_list = store_object.get_all_products()
+    count = 1
     for item in product_list:
-        item.show()
+        print(f"{count}. {item.show()}")
+        count += 1
 
 
 def print_all_products_in_store(store_object: store.Store) -> None:
@@ -65,7 +67,7 @@ def make_order(store_object: store.Store) -> None:
                 item_selections.append(product_dict[user_input_product])
                 break
             else:
-                print("Error! Invalid product number!")
+                print("❗Error! Invalid product number!❗")
                 continue
         while True:
             try:
@@ -77,9 +79,9 @@ def make_order(store_object: store.Store) -> None:
                     item_quantities.append(quantity)
                     break
                 else:
-                    print("Error! Enter a whole, positive number.")
+                    print("❗Error! Enter a whole, positive number.❗")
             except ValueError:
-                print("Error! Enter a whole, positive number.")
+                print("❗Error! Enter a whole, positive number.❗")
 
         if user_input_product == "" or user_input_quantity == "":
             break
@@ -95,10 +97,17 @@ def make_order(store_object: store.Store) -> None:
     else:
         for item in item_selections:
             shopping_list.append((item, item_quantities[item_selections.index(item)]))
-
-    total = store_object.order(shopping_list)
-    print("*" * 5)
-    print(f"\nOrder complete! Your total is: {format(total, '.2f')}$")
+    try:
+        total = store_object.order(shopping_list)
+        print("*" * 5)
+        if total is None:
+            print(f"❗Order failed! Please view available quantities, and try again!❗")
+            print_all_products_in_store(store_object)
+        else:
+            print(f"\n✅Order complete! Your total is: {format(total, '.2f')}$✅")
+    except ValueError:
+        print(f"\n❗Order failed! Please view available quantities, and try again!❗")
+        print_all_products_in_store(store_object)
 
 
 def quit_cli(store_object=None) -> None:
@@ -131,15 +140,21 @@ def start(store_object: store.Store):
         if user_input in DISPATCH.keys():
             DISPATCH[user_input](store_object)
         else:
-            print("Please enter one of the numbers, seen next to commands.")
+            print("❗Please enter one of the numbers, seen next to commands.❗")
 
 
 def main() -> None:
     """Sets default product list. Establishes Store Object."""
-    product_list = [products.Product("MacBook Air M2", price=1450, quantity=100),
-                    products.Product("Bose QuietComfort Earbuds", price=250, quantity=500),
-                    products.Product("Google Pixel 7", price=500, quantity=250)
-                    ]
+    try:
+        product_list = [products.Product("MacBook Air M2", price=1450, quantity=100),
+                        products.Product("Bose QuietComfort Earbuds", price=250, quantity=500),
+                        products.Product("Google Pixel 7", price=500, quantity=250)
+                        ]
+    except ValueError:
+        print("❗Product entry incorrect. Please check product list.❗")
+        quit_cli()
+
+
     best_buy = store.Store(product_list)
     start(best_buy)
 
